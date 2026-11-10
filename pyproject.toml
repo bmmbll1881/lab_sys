@@ -1,0 +1,27 @@
+[project]
+name = "lab-sys"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "bmmbll1881-creator", email = "bmmbll1881@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "bcrypt==5.0.0",
+    "fastapi==0.115.13",
+    "pydantic-settings==2.7.1",
+    "pyjwt==2.13.0",
+    "pymysql==1.1.1",
+    "sqlalchemy==2.0.41",
+    "uvicorn==0.34.0",
+]
+
+[project.scripts]
+lab-sys = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "backend"
