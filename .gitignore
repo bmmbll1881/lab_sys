@@ -27,6 +27,7 @@ dist/
 *.db
 *.sqlite
 *.sqlite3
+src/uploads/
 
 .DS_Store
 Thumbs.db

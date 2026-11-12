@@ -18,3 +18,22 @@ class Settings(BaseSettings):
     )
 
 settings = Settings()
+
+UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+ALLOWED_FILE_TYPES = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".pdf",
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+}
+
+MAX_FILE_SIZE = 10 * 1024 * 1024
