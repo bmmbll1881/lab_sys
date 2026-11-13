@@ -5,6 +5,7 @@ from starlette.staticfiles import StaticFiles
 from backend.config import UPLOAD_DIR
 from backend.models.user import User
 from backend.models.lab import Lab
+from backend.models.equipment import Equipment
 from backend.database import Base, engine
 from backend.api import api
 from backend.common.exceptions import(

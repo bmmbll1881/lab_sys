@@ -96,13 +96,25 @@ ALTER TABLE users MODIFY COLUMN avatar VARCHAR(255) NULL COMMENT '用户头像';
 | 修改密码 | `PUT /api/user/update_password` | 需要登录，提交 `old_password`、`new_password` |
 | 用户列表 | `GET /api/user/user_list` | 仅管理员，支持 `page`、`page_size`、`keywords` |
 | 用户管理 | `POST /api/user`、`PUT /api/user/{user_id}`、`DELETE /api/user/{user_id}` | 仅管理员 |
-| 实验室列表 | `GET /api/lab/lab_list` | 支持分页和关键词 |
-| 实验室管理 | `POST /api/lab`、`PUT /api/lab/{lab_id}`、`DELETE /api/lab/{lab_id}` | 创建、修改、删除 |
+| 实验室列表 | `GET /api/lab/lab_list` | 需要登录，支持分页、关键词和 `status` 筛选 |
+| 实验室详情 | `GET /api/lab/{lab_id}` | 需要登录 |
+| 实验室管理 | `POST /api/lab`、`PUT /api/lab/{lab_id}`、`DELETE /api/lab/{lab_id}` | 仅管理员 |
+| 设备列表 | `GET /api/equipment/equipment_list` | 需要登录，支持分页、`keywords`、`lab_id` 和 `status` 筛选 |
+| 设备详情 | `GET /api/equipment/{equipment_id}` | 需要登录，返回所属实验室名称 |
+| 设备管理 | `POST /api/equipment`、`PUT /api/equipment/{equipment_id}`、`DELETE /api/equipment/{equipment_id}` | 仅管理员 |
 | 文件上传 | `POST /api/file/upload` | `multipart/form-data`，文件字段名为 `file`，最大 10 MiB |
 | 文件访问 | `GET /uploads/{disk_name}` | 通过上传响应的 `url` 访问文件 |
 
-实验室接口、文件上传及静态文件访问目前没有配置登录或管理员依赖；本轮保留
-现有行为，没有扩展权限设计，不应将其视为已完成生产环境安全审查。
+设备名称在同一实验室内不能重复，不同实验室允许同名；创建和修改使用相同规则。
+创建、转移设备前会检查目标实验室；含有设备的实验室不可直接删除，需先删除或
+转移设备。列表 `status=0` 筛选禁用记录，`status=1` 筛选正常记录。
+
+若曾使用早期调试版本建表，`equipments.name` 可能仍有全局唯一索引。应先备份，
+通过 `SHOW INDEX FROM equipments` 确认实际索引定义，再移除旧的名称单列唯一
+索引；不要误删主键或外键所需索引。仅修改模型不会更新已有表，本轮未检查或
+修改真实数据库中的索引。
+
+文件上传及静态文件访问目前没有配置登录依赖，不应将其视为已完成生产环境安全审查。
 
 成功响应统一使用 `code`、`message`、`data`；失败通过异常处理器返回同样的
 结构。业务码 `code` 位于响应体，`status_code` 设置 HTTP 状态，二者不可混用。

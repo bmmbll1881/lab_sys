@@ -44,8 +44,8 @@ def create_user(data: UserCreateRequest, db: Session = Depends(get_db), current_
     """创建用户"""
     if not current_admin:
         return Response.error(message="无权限访问")
-    user = user_service.create_user(db, data)
-    return Response.success(data=UserResponse.model_validate(user))
+    res = user_service.create_user(db, data)
+    return Response.success(data=res)
 
 @router.put("/{user_id}")
 def update_user(
@@ -56,8 +56,8 @@ def update_user(
     """更新用户"""
     if not current_admin:
         return Response.error(message="无权限访问")
-    user = user_service.update_user(db, data, user_id)
-    return Response.success(data=UserResponse.model_validate(user))
+    res = user_service.update_user(db, data, user_id)
+    return Response.success(data=res)
 
 @router.delete("/{user_id}")
 def delete_user(user_id: int, current_admin: User = Depends(get_current_admin), db: Session = Depends(get_db)):

@@ -1,5 +1,4 @@
 from operator import or_
-
 from backend.common.exceptions import BusinessException
 from backend.config import settings
 from backend.common.response import PageResponse
@@ -80,6 +79,7 @@ def update_user(db, data, user_id):
 
     if user is None:
         raise BusinessException(code=404, status_code=404, message="用户不存在")
+
 
     update_data = data.model_dump(exclude_none=True)
     for (key, value) in update_data.items():
