@@ -12,6 +12,10 @@ class Settings(BaseSettings):
 
     ACTIVE_STATUS: int = 1
 
+    API_KEY: str | None = None
+    LLM_MODEL: str | None = None
+    LLM_API_URL: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",

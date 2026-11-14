@@ -1,3 +1,6 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.cors import CORSMiddleware
@@ -6,6 +9,8 @@ from backend.config import UPLOAD_DIR
 from backend.models.user import User
 from backend.models.lab import Lab
 from backend.models.equipment import Equipment
+from backend.models.reservation import Reservation
+
 from backend.database import Base, engine
 from backend.api import api
 from backend.common.exceptions import(
@@ -15,10 +20,18 @@ from backend.common.exceptions import(
     validation_exception_handler,
     global_exception_handler
 )
+from backend.services import reservation_service
+
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+@asynccontextmanager
+async def life_span(_: FastAPI):
+    expire_reservations_task = asyncio.create_task(reservation_service.run_expire_pending())
+    yield
+    expire_reservations_task.cancel()
+
+app = FastAPI(lifespan=life_span)
 
 origins = [
     "*"
