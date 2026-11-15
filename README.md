@@ -1,5 +1,38 @@
 # 实验室管理系统
 
+## 目录结构
+
+```text
+lab_sys/
+├── frontend/                 # React + Vite 前端
+│   ├── public/               # 公共静态资源
+│   └── src/
+│       ├── api/client.js     # 请求封装、会话及远程数据访问
+│       ├── components/      # 通用界面组件
+│       ├── pages/           # 成员业务页面与管理员页面
+│       ├── styles/          # 基础样式与细节样式（按此顺序加载）
+│       ├── App.jsx          # 登录、导航和应用状态
+│       └── main.jsx         # 前端入口
+├── src/
+│   ├── backend/             # FastAPI 后端 Python 包
+│   │   ├── api/             # HTTP 路由
+│   │   ├── services/        # 业务服务与 AI 工具
+│   │   ├── models/          # 数据库模型
+│   │   ├── schemas/         # 请求与响应模型
+│   │   ├── dependencies/    # 鉴权等依赖
+│   │   ├── common/          # 公共响应与异常
+│   │   └── utils/           # JWT、密码等工具
+│   ├── .env.example         # 配置示例；真实 .env 不提交
+│   └── requirements.txt     # pip 依赖清单
+├── scripts/migrations/      # 手动数据库迁移脚本
+├── docs/review.md           # 历史复查记录
+├── pyproject.toml           # Python 项目与依赖配置
+└── uv.lock                  # Python 依赖锁文件
+```
+
+后端保留标准 `src` 布局，启动命令和配置位置不变。运行时上传文件在
+`src/uploads/`，本机联调产物在 `.local/`；这些目录以及依赖、构建产物均不提交。
+
 ## 运行
 
 使用 Python 3.10 或更高版本，在项目根目录执行：
@@ -121,4 +154,39 @@ ALTER TABLE users MODIFY COLUMN avatar VARCHAR(255) NULL COMMENT '用户头像';
 常见业务输入错误返回 400，用户或实验室记录不存在返回 404，上传超限返回 413，
 参数校验失败返回 422，未预期异常返回 500。
 
-纠错经过、复查结果及验证边界见 [review.md](review.md)。
+纠错经过、复查结果及验证边界见 [复查记录](docs/review.md)。
+
+## Labroom 前端
+
+前端位于 `frontend/`，使用 React + Vite，完整说明见 [frontend/README.md](frontend/README.md)。
+需要 Node.js 22.12 或更新版本。在项目根目录分别启动两个终端：
+
+```powershell
+uv run uvicorn backend.main:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+访问 `http://127.0.0.1:5173/`。开发服务器代理 `/api`、`/uploads` 到后端；
+AI 密钥和数据库配置仅保留在 `src/.env`，不进入前端构建。
+支持登录/注册、实验室与设备查询、创建和取消预约、AI Agent、个人资料，
+以及管理员资源/成员管理与预约审核。
+
+新增预约和 AI 接口：
+
+| 方法与路径 | 权限与说明 |
+| --- | --- |
+| `POST /api/reservation` | 登录用户创建待审核预约 |
+| `GET /api/reservation/list` | 当前用户预约；空记录返回空列表 |
+| `PUT /api/reservation/{reservation_id}/cancel` | 本人取消待审核预约 |
+| `GET /api/reservation/admin/list` | 仅管理员，查询所有用户预约 |
+| `PUT /api/reservation/{reservation_id}/audit` | 仅管理员，通过或拒绝待审核预约 |
+| `POST /api/ai/chat` | 登录用户；Agent 查询真实资源并可为本人创建预约 |
+
+2026-11-15 已完成真实本机 MySQL 与配置外部 AI 的 40 项联调检查，
+并验证桌面/移动端主要界面。测试账号和业务记录使用独立前缀，验证后已清理；
+未修改原有用户及业务记录。后端启动按现有模型创建了缺失业务表。
+脱敏联调报告位于本机 `.local/live-report.json`（不提交 Git）。

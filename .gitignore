@@ -31,3 +31,5 @@ src/uploads/
 
 .DS_Store
 Thumbs.db
+node_modules/
+.local/

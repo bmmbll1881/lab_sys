@@ -35,6 +35,19 @@ def get_reservation_page_list(
 
     return Response.success(data=res)
 
+@router.get("/admin/list")
+def get_admin_reservation_page_list(
+        current_admin: Annotated[User, Depends(get_current_admin)],
+        db: Annotated[Session, Depends(get_db)],
+        page: int = 1,
+        page_size: int = 10,
+        status: int | None = None):
+    """管理员分页查询所有用户的预约，用于审核工作台。"""
+    res = reservation_service.get_reservation_page_list(
+        db, page, page_size, status, current_admin, all_users=True)
+    return Response.success(data=res)
+
+
 @router.put("/{reservation_id}/cancel")
 def cancel_reservation(
         reservation_id: int,

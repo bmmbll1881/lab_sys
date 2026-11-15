@@ -88,10 +88,10 @@ def create_reservation(db, data, current_user):
     return ReservationResponse.model_validate(reservation)
 
 
-def get_reservation_page_list(db, page, page_size, status, current_user):
-    query = db.query(Reservation).filter(Reservation.user_id == current_user.id)
-    if query.first() is None:
-        raise BusinessException("没有预约记录")
+def get_reservation_page_list(db, page, page_size, status, current_user, *, all_users=False):
+    query = db.query(Reservation)
+    if not all_users:
+        query = query.filter(Reservation.user_id == current_user.id)
     if status is not None:
         query = query.filter(Reservation.status == status)
 
